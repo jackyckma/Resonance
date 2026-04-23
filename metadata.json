@@ -1,0 +1,6 @@
+{
+  "name": "Schumann's Jugend Album & Tongue Drum",
+  "description": "An interactive music player for Robert Schumann's 'Album for the Jugend' featuring a scrolling staff and a playable tongue drum companion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

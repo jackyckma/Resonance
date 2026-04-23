@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidScore(data) {
+      return data.userId is string && 
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 200 &&
+             data.xml is string && data.xml.size() <= 1048576; // 1MB limit check
+    }
+
+    match /scores/{scoreId} {
+      allow read, list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+                      isValidScore(request.resource.data) &&
+                      request.resource.data.createdAt == request.time;
+      
+      allow update: if isOwner(resource.data.userId) &&
+                      isValidScore(request.resource.data) &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      
+      allow delete: if isOwner(resource.data.userId);
+    }
+  }
+}
